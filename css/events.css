@@ -7,9 +7,15 @@
 .event-card:hover h2 { text-decoration: underline; text-underline-offset: .2em; }
 .event-card p { margin: 0; color: #585550; }
 .event-inquiry, .event-back { display: inline-block; color: inherit; text-decoration: underline; text-underline-offset: .24em; padding-block: .65rem; }
-.event-inquiry { margin-top: 1.5rem; }
+.events-page main > .event-inquiry, .event-end { margin-top: 1.5rem; }
+.event-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+}
 .events-dark { background: #181715; color: #f7f5f2; }
-.events-dark .event-back { margin-bottom: 1rem; }
+.events-dark main > .event-back { margin-bottom: 1rem; }
 .events-dark .event-title { margin-bottom: 1rem; display: block; }
 .oxy-campaign-title { text-wrap: balance; }
 .event-meta { color: #d7d0c6; margin: .25rem 0; }

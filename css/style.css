@@ -1413,7 +1413,10 @@ footer.site-footer a:focus-visible {
   display: inline-flex;
   gap: 0.45rem;
   align-items: center;
-  margin-bottom: clamp(4rem, 9vw, 9rem);
+  /* Grow the target into the existing whitespace on either side of the line. */
+  --reach: max(0px, 22px - .5lh);
+  min-height: 44px;
+  margin-block: calc(-1 * var(--reach)) calc(var(--back-space, clamp(4rem, 9vw, 9rem)) - var(--reach));
   text-underline-offset: 0.3em;
 }
 
@@ -1538,10 +1541,35 @@ footer.site-footer a:focus-visible {
 .project-end {
   /* Match the opening Work link inside the gallery introduction. */
   --intro-width: 90rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem .75rem;
   width: calc(min(100%, var(--intro-width)) - 2 * clamp(1.25rem, 5vw, 5rem));
   margin: 0 auto clamp(6rem, 10vw, 10rem);
   padding-top: 2rem;
   border-top: 1px solid #d8d5d0;
+}
+
+.project-end .text-link {
+  min-height: 44px;
+  margin-block: min(0px, .5lh + .2rem - 22px);
+}
+
+/* Underline only the words. The arrow remains part of the same link. */
+.back-link,
+.project-end .text-link,
+.event-end .event-back {
+  text-decoration: none;
+}
+
+.gallery-link-label {
+  text-decoration: underline;
+  text-underline-offset: inherit;
+}
+
+@media (max-width: 340px) {
+  .observation-project .project-end .text-link { gap: 3px; }
 }
 
 .prototype-project .project-end {
@@ -1620,7 +1648,7 @@ footer.site-footer a:focus-visible {
   }
 
   .back-link {
-    margin-bottom: 4rem;
+    --back-space: 4rem;
   }
 
   .project-title-block h1 {
@@ -1729,6 +1757,8 @@ footer.site-footer a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 .work-index .work-project-title {
+  /* Keep the number and photograph below the sticky header on direct returns. */
+  scroll-margin-top: calc(8.5rem + clamp(2rem, 4vw, 4rem) + min(2vw, 2rem));
   font-family: inherit;
   font-size: clamp(2rem, 4vw, 4rem);
   font-weight: 500;
@@ -1806,6 +1836,7 @@ footer.site-footer a:focus-visible {
   display: block;
 }
 .work-index a:focus-visible,
+.work-index .work-project-title:focus-visible,
 .work-index button:focus-visible {
   outline: 2px solid #1f1f1f;
   outline-offset: 5px;
@@ -1883,7 +1914,7 @@ footer.site-footer a:focus-visible {
 }
 
 .observation-project .observation-intro .back-link {
-  margin-bottom: clamp(2rem, 4vw, 4rem);
+  --back-space: clamp(2rem, 4vw, 4rem);
 }
 
 .observation-project .observation-intro h1 {
@@ -2012,7 +2043,7 @@ footer.site-footer a:focus-visible {
 }
 
 .fatherhood-project .back-link {
-  margin-bottom: clamp(2rem, 4vw, 4rem);
+  --back-space: clamp(2rem, 4vw, 4rem);
 }
 
 .fatherhood-project .fatherhood-opening {
@@ -2173,7 +2204,7 @@ footer.site-footer a:focus-visible {
 }
 
 .selected-portfolio .back-link {
-  margin-bottom: 2rem;
+  --back-space: 2rem;
 }
 
 .selected-portfolio .portfolio-intro .eyebrow {
@@ -2806,12 +2837,16 @@ footer.site-footer a:focus-visible {
 
 
 
-/* Editorial overview; the Personal Projects anchor retains the existing rows. */
+/* Both the collection heading and individual project headings open the list. */
+/* Finish the native jump before the browser restores keyboard focus on reload. */
+html:has(.work-project-title:target) { scroll-behavior: auto; }
 .work-index .work-personal-title,
-.work-index .work-main:not(:has(#work-projects-title:target)) > .work-projects,
-.work-index .work-main:has(#work-projects-title:target) > .work-overview,
-.work-index .work-main:has(#work-projects-title:target) .work-all-title { display: none; }
-.work-index .work-main:has(#work-projects-title:target) .work-personal-title { display: block; grid-column: 1 / -1; }
+.work-index .work-projects { display: none; }
+.work-main:has(:is(.work-personal-title, .work-project-title):target) :is(.work-overview, .work-all-title) { display: none; }
+.work-main:has(:is(.work-personal-title, .work-project-title):target) :is(.work-personal-title, .work-projects) {
+  display: block;
+  grid-column: 1 / -1;
+}
 /* Keep the same top space as All Work, including the sticky mobile header. */
 #work-projects-title { scroll-margin-top: calc(5.25rem + clamp(2.5rem, 5vw, 5rem)); }
 .work-overview {

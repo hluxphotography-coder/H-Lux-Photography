@@ -328,12 +328,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // All Work and Personal Projects share a document and use its fragment as the view.
   const personalTitle = document.getElementById("work-projects-title");
   if (personalTitle) {
-    const allWork = siteNav.querySelector('a[href="projects.html"]');
-    const personal = siteNav.querySelector('a[href="projects.html#work-projects-title"]');
+    const allWork = siteNav.querySelector('[data-work-view="all"]');
+    const personal = siteNav.querySelector('[data-work-view="personal"]');
     const main = document.getElementById("main-content");
 
     const syncWorkView = () => {
-      const isPersonal = location.hash === personal.hash;
+      const target = document.getElementById(location.hash.slice(1));
+      const isPersonal = target === personalTitle || target?.matches(".work-project-title");
       const current = isPersonal ? personal : allWork;
       const other = isPersonal ? allWork : personal;
       other.removeAttribute("aria-current");
@@ -341,7 +342,19 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     syncWorkView();
     window.addEventListener("hashchange", syncWorkView);
-    window.addEventListener("pageshow", syncWorkView);
+    window.addEventListener("pageshow", event => {
+      syncWorkView();
+      // On reload Chrome can restore the scroll position but drop fragment focus.
+      if (event.persisted || performance.getEntriesByType("navigation")[0]?.type !== "reload") return;
+      requestAnimationFrame(() => {
+        const title = main.querySelector(".work-project-title:target");
+        if (!title || document.activeElement !== document.body) return;
+        const bounds = title.getBoundingClientRect();
+        if (bounds.top >= siteNav.closest("header").getBoundingClientRect().bottom && bounds.bottom <= innerHeight) {
+          title.focus({ preventScroll: true });
+        }
+      });
+    });
 
     // A normal jump to #main-content would replace the selected view.
     document.querySelector(".skip-link").addEventListener("click", event => {
