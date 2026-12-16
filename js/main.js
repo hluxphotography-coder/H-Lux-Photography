@@ -855,3 +855,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+
+// Close the Work disclosure without changing the site's main mobile menu.
+document.querySelectorAll(".site-nav .work-dropdown").forEach(dropdown => {
+  const trigger = dropdown.querySelector("summary");
+  dropdown.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !dropdown.open) return;
+    event.stopPropagation();
+    dropdown.open = false;
+    trigger.focus();
+  });
+  document.addEventListener("click", event => {
+    if (dropdown.open && (!dropdown.contains(event.target) || event.target.closest(".work-dropdown-links a"))) {
+      dropdown.open = false;
+    }
+  });
+  dropdown.addEventListener("focusout", event => {
+    if (event.relatedTarget && !dropdown.contains(event.relatedTarget)) dropdown.open = false;
+  });
+});

@@ -30,13 +30,16 @@
     <a href="index.html" class="logo" aria-label="Henry Lux, home">HENRY LUX</a>
 
     <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-      <a
-        href="projects.html"
-        class="current-page"
-        aria-current="page"
-      >
-        Work
-      </a>
+      <details class="work-dropdown">
+        <summary class="work-current">Work</summary>
+        <div class="work-dropdown-links">
+          <a href="projects.html" aria-current="page">All Work</a>
+          <a href="projects.html#work-projects-title">Personal Projects</a>
+          <a href="portraits.html">Portraits</a>
+          <a href="still-life.html">Still Life</a>
+          <a href="events.html">Events</a>
+        </div>
+      </details>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
     </nav>
@@ -55,8 +58,32 @@
 
   <main id="main-content" class="work-main">
     <div class="work-intro">
-      <h1>Work</h1>
+      <h1 class="work-all-title">All Work</h1>
+      <h1 class="work-personal-title">Personal Projects</h1>
     </div>
+
+    <section class="work-overview" aria-label="Portfolio categories">
+      <a class="work-overview-card work-overview-personal" href="projects.html#work-projects-title">
+        <img src="images/projects/thumbs/01-reflection-mirror-blur-thumb.jpg" alt="Blurred reflection of a father holding a camera beside his child" width="1200" height="809" decoding="async">
+        <h2>Personal Projects</h2>
+        <p>Fatherhood, Observation, and Labor Creates</p>
+      </a>
+      <a class="work-overview-card work-overview-events" href="events.html">
+        <img src="images/events/oxy-2018/thumb/oxy-2018-01.jpg" alt="A smiling guest at the Occidental College reception" width="600" height="400" decoding="async">
+        <h2>Events</h2>
+        <p>Panels, audience Q&amp;A, and receptions</p>
+      </a>
+      <a class="work-overview-card work-overview-portraits" href="portraits.html">
+        <img src="images/portraits/thumb/portrait-thumb-4.jpg" alt="Headshot of a person with curly hair and earrings" width="800" height="1200" decoding="async">
+        <h2>Portraits</h2>
+        <p>Studio portraits and headshots</p>
+      </a>
+      <a class="work-overview-card work-overview-still" href="still-life.html">
+        <img src="images/still-life/thumb/still-life-thumb-01-eggs-whisk.jpg" alt="Eggs and a whisk casting long shadows" width="1180" height="1200" decoding="async">
+        <h2>Still Life</h2>
+        <p>Objects and studio studies</p>
+      </a>
+    </section>
 
     <section class="work-projects" aria-labelledby="work-projects-title">
       <h2 class="work-section-label" id="work-projects-title">Projects</h2>
@@ -103,23 +130,6 @@
       </article>
     </section>
 
-    <section class="work-portfolios" aria-labelledby="work-portfolios-title">
-      <h2 id="work-portfolios-title">Selected Portfolios</h2>
-      <div class="work-portfolio-grid">
-        <article class="work-portfolio">
-          <h3><a href="portraits.html">Portraits</a></h3>
-          <a href="portraits.html" class="work-portfolio-photo">
-            <img src="images/portraits/thumb/portrait-thumb-4.jpg" alt="Headshot of a person with curly hair, earrings, and a black beaded necklace." width="800" height="1200" loading="lazy" decoding="async">
-          </a>
-        </article>
-        <article class="work-portfolio">
-          <h3><a href="still-life.html">Still Life</a></h3>
-          <a href="still-life.html" class="work-portfolio-photo">
-            <img src="images/still-life/thumb/still-life-thumb-01-eggs-whisk.jpg" alt="Black-and-white still life of eggs and a whisk casting long shadows." width="1180" height="1200" loading="lazy" decoding="async">
-          </a>
-        </article>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer prototype-footer">

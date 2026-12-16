@@ -1,0 +1,84 @@
+.events-page { background: #f7f5f2; }
+.events-page .site-header { background: #f7f5f2; color: #1f1f1f; }
+.events-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); }
+.event-card { display: block; color: inherit; text-decoration: none; border-bottom: 1px solid #c8c4bd; padding-bottom: 1rem; }
+.event-card img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.event-card h2 { font-weight: 500; font-size: 1.35rem; margin: .8rem 0 .25rem; }
+.event-card:hover h2 { text-decoration: underline; text-underline-offset: .2em; }
+.event-card p { margin: 0; color: #585550; }
+.event-inquiry, .event-back { display: inline-block; color: inherit; text-decoration: underline; text-underline-offset: .24em; padding-block: .65rem; }
+.event-inquiry { margin-top: 1.5rem; }
+.events-dark { background: #181715; color: #f7f5f2; }
+.events-dark .event-back { margin-bottom: 1rem; }
+.events-dark .event-title { margin-bottom: 1rem; display: block; }
+.event-meta { color: #d7d0c6; margin: .25rem 0; }
+.event-hero { margin: 2rem 0; }
+.event-hero img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; }
+
+.events-dark .prototype-footer { background: #181715; color: #d7d0c6; border-top-color: #4b4841; }
+.events-dark .prototype-footer a { color: #f7f5f2; }
+.events-dark main a:focus-visible { outline: 2px solid #f7f5f2; outline-offset: 4px; }
+@media (max-width: 720px) {
+  .events-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .events-list .event-card { grid-column: 1 / -1; max-width: 28rem; }
+}
+
+
+/* Occidental: a single opener followed by four photographic pairings. */
+.gallery.event-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.8rem, 5vw, 5rem);
+  max-width: 73rem;
+  margin: clamp(1.6rem, 4vw, 3rem) auto 0;
+  padding: 0;
+}
+.event-story .event-hero { width: min(100%, 63rem); margin: 0 auto; }
+.event-story .event-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: clamp(.75rem, 2vw, 1.9rem);
+  align-items: start;
+}
+.event-story .event-pair-room { width: 92%; }
+.event-story .event-pair-stage { width: 94%; justify-self: end; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); }
+.event-story .event-pair-audience { width: 95%; }
+.event-story .event-pair-close { width: 93%; justify-self: end; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.event-story .event-pair-room a:last-child,
+.event-story .event-pair-audience a:last-child { margin-top: clamp(.5rem, 2vw, 1.8rem); }
+.event-story .event-pair-stage a:first-child,
+.event-story .event-pair-close a:first-child { margin-top: clamp(.5rem, 2vw, 1.8rem); }
+.event-story .event-pair img { width: 100%; height: auto; display: block; }
+@media (max-width: 620px) {
+  .event-story .event-pair { width: 100%; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  .event-story .event-pair a:first-child, .event-story .event-pair a:last-child { margin-top: 0; }
+}
+
+/* A single featured event gets a wider cover. More events use the card grid. */
+.events-list > .event-card:only-child {
+  grid-column: 1 / -1;
+  width: min(100%, 47.5rem);
+  max-width: none;
+}
+.events-list > .event-card:only-child img {
+  aspect-ratio: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Keep the Occidental viewer in the same dark palette as its gallery. */
+.events-dark #lightbox,
+.events-dark #lightbox:fullscreen,
+.events-dark #lightbox::backdrop { background: #181715; }
+.events-dark #lightbox :is(.lightbox-close, .lightbox-position, .lightbox-feedback) {
+  color: #f7f5f2;
+}
+.events-dark #lightbox :is(.lightbox-fullscreen, .lightbox-nav, .lightbox-retry, .lightbox-fullscreen-status) {
+  background: #282623;
+  color: #f7f5f2;
+  border-color: #706c65;
+}
+.events-dark #lightbox :is(.lightbox-fullscreen, .lightbox-nav, .lightbox-retry):hover {
+  background: #393631;
+}
+.events-dark #lightbox button:focus-visible { outline-color: #f7f5f2; }
