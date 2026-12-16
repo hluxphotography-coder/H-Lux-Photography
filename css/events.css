@@ -15,8 +15,8 @@
 .event-hero { margin: 2rem 0; }
 .event-hero img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; }
 
-.events-dark .prototype-footer { background: #181715; color: #d7d0c6; border-top-color: #4b4841; }
-.events-dark .prototype-footer a { color: #f7f5f2; }
+.events-dark .site-footer { background: #181715; color: #d7d0c6; border-top-color: #4b4841; }
+.events-dark .site-footer a { color: #f7f5f2; }
 .events-dark main a:focus-visible { outline: 2px solid #f7f5f2; outline-offset: 4px; }
 @media (max-width: 720px) {
   .events-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
