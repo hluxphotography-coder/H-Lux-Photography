@@ -29,6 +29,16 @@
   <header class="site-header prototype-header">
     <a href="index.html" class="logo" aria-label="Henry Lux, home">HENRY LUX</a>
 
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-controls="site-nav"
+      aria-expanded="false"
+    >
+      Menu
+    </button>
+
     <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
       <details class="work-dropdown">
         <summary class="work-current">Work</summary>
@@ -43,23 +53,12 @@
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
     </nav>
-
-    <button
-      type="button"
-      class="menu-toggle"
-      id="menu-toggle"
-      aria-label="Toggle navigation"
-      aria-controls="site-nav"
-      aria-expanded="false"
-    >
-      Menu
-    </button>
   </header>
 
-  <main id="main-content" class="work-main">
+  <main id="main-content" class="work-main" tabindex="-1">
     <div class="work-intro">
       <h1 class="work-all-title">All Work</h1>
-      <h1 class="work-personal-title">Personal Projects</h1>
+      <h1 class="work-personal-title" id="work-projects-title">Personal Projects</h1>
     </div>
 
     <section class="work-overview" aria-label="Portfolio categories">
@@ -85,8 +84,8 @@
       </a>
     </section>
 
-    <section class="work-projects" aria-labelledby="work-projects-title">
-      <h2 class="work-section-label" id="work-projects-title">Projects</h2>
+    <section class="work-projects" aria-labelledby="work-list-title">
+      <h2 class="work-section-label" id="work-list-title">Projects</h2>
 
       <article class="work-project" aria-labelledby="fatherhood-title">
         <div class="work-project-heading">

@@ -266,37 +266,88 @@ document.addEventListener("DOMContentLoaded", () => {
   initializeInlineImageRecovery();
 
   /* =========================
-     Mobile Navigation
+     Header navigation
   ========================= */
 
   const menuToggle = document.getElementById("menu-toggle");
   const siteNav = document.getElementById("site-nav");
 
   if (menuToggle && siteNav) {
-    const closeMenu = (returnFocus = false) => {
-      siteNav.classList.remove("active");
-      menuToggle.setAttribute("aria-expanded", "false");
+    const mobile = window.matchMedia("(max-width: 760px)");
+    const work = siteNav.querySelector(".work-dropdown");
+    const trigger = work.querySelector("summary");
 
-      if (returnFocus) {
-        menuToggle.focus();
-      }
+    const setMenu = open => {
+      work.open = false;
+      siteNav.classList.toggle("active", open);
+      menuToggle.setAttribute("aria-expanded", String(open));
+      if (open) siteNav.scrollTop = 0;
     };
 
     menuToggle.addEventListener("click", () => {
-      const isOpen = siteNav.classList.toggle("active");
-      menuToggle.setAttribute("aria-expanded", isOpen);
+      setMenu(!siteNav.classList.contains("active"));
     });
 
-    siteNav.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        closeMenu();
-      });
+    const dismissOutside = ({ target }) => {
+      if (siteNav.contains(target) || menuToggle.contains(target)) return;
+      if (work.open || siteNav.classList.contains("active")) setMenu(false);
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", event => {
+      dismissOutside(event);
+      // Collapsing Work on pointer focus would move Contact before the click lands.
+      if (work.open && !work.contains(event.target) && event.target.matches(":focus-visible")) {
+        work.open = false;
+      }
+    });
+    siteNav.addEventListener("click", event => {
+      if (event.target.closest("a")) setMenu(false);
     });
 
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && siteNav.classList.contains("active")) {
-        closeMenu(true);
+      if (event.key !== "Escape") return;
+      if (work.open) {
+        work.open = false;
+        trigger.focus();
+      } else if (siteNav.classList.contains("active")) {
+        setMenu(false);
+        menuToggle.focus();
       }
+    });
+
+    mobile.addEventListener("change", () => {
+      const hadFocus = siteNav.contains(document.activeElement) || document.activeElement === menuToggle;
+      setMenu(false);
+      if (hadFocus) (mobile.matches ? menuToggle : trigger).focus();
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) setMenu(false);
+    });
+  }
+
+  // All Work and Personal Projects share a document and use its fragment as the view.
+  const personalTitle = document.getElementById("work-projects-title");
+  if (personalTitle) {
+    const allWork = siteNav.querySelector('a[href="projects.html"]');
+    const personal = siteNav.querySelector('a[href="projects.html#work-projects-title"]');
+    const main = document.getElementById("main-content");
+
+    const syncWorkView = () => {
+      const isPersonal = location.hash === personal.hash;
+      const current = isPersonal ? personal : allWork;
+      const other = isPersonal ? allWork : personal;
+      other.removeAttribute("aria-current");
+      current.setAttribute("aria-current", "page");
+    };
+    syncWorkView();
+    window.addEventListener("hashchange", syncWorkView);
+    window.addEventListener("pageshow", syncWorkView);
+
+    // A normal jump to #main-content would replace the selected view.
+    document.querySelector(".skip-link").addEventListener("click", event => {
+      event.preventDefault();
+      main.focus({ preventScroll: true });
+      main.scrollIntoView({ block: "start", behavior: "instant" });
     });
   }
 
@@ -854,24 +905,4 @@ document.addEventListener("DOMContentLoaded", () => {
       if (shouldClose) closeLightbox();
     });
   }
-});
-
-
-// Close the Work disclosure without changing the site's main mobile menu.
-document.querySelectorAll(".site-nav .work-dropdown").forEach(dropdown => {
-  const trigger = dropdown.querySelector("summary");
-  dropdown.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || !dropdown.open) return;
-    event.stopPropagation();
-    dropdown.open = false;
-    trigger.focus();
-  });
-  document.addEventListener("click", event => {
-    if (dropdown.open && (!dropdown.contains(event.target) || event.target.closest(".work-dropdown-links a"))) {
-      dropdown.open = false;
-    }
-  });
-  dropdown.addEventListener("focusout", event => {
-    if (event.relatedTarget && !dropdown.contains(event.relatedTarget)) dropdown.open = false;
-  });
 });

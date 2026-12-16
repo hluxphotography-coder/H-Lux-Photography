@@ -3,7 +3,7 @@
 
 .cover-bottom .discover-link{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 
-html{scroll-padding-top:5rem} .site-header {background:#f7f5f2} .skip:focus {z-index:110} .site-nav .work-dropdown-links > a {text-transform:none;letter-spacing:normal}
+html{scroll-padding-top:5rem} .site-header {background:#f7f5f2} .skip:focus {z-index:110}
 
 /* Portraits and Events gallery links */
 .service-spread{background:#e2d9cc;padding:clamp(3rem,7vw,6rem) max(5vw,calc((100vw - 1250px)/2));}

@@ -71,6 +71,8 @@ a {
 ========================= */
 
 .site-header {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1f1f1f;
   width: 100%;
   padding: 1.25rem 5%;
   display: flex;
@@ -92,11 +94,6 @@ a {
   text-transform: uppercase;
 }
 
-.site-nav a.current-page {
-  border-bottom: 1px solid #1f1f1f;
-  padding-bottom: 2px;
-}
-
 .site-nav {
   display: flex;
   gap: 1.5rem;
@@ -108,13 +105,18 @@ a {
   font-size: 0.95rem;
 }
 
-.site-nav a:hover,
-.site-nav a:focus-visible {
+.site-header .logo:hover,
+.site-nav a:is(:hover, :focus-visible, [aria-current="page"]),
+.site-nav .work-dropdown summary:is(:hover, .work-current) {
   text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .menu-toggle {
   display: none;
+  font-family: inherit;
+  line-height: inherit;
+  color: inherit;
   background: none;
   border: 1px solid #1f1f1f;
   padding: 0.45rem 0.75rem;
@@ -194,9 +196,7 @@ a {
   color: #1f1f1f;
 }
 
-.site-nav a:focus-visible,
-.button:focus-visible,
-.menu-toggle:focus-visible {
+.button:focus-visible {
   outline: 2px solid #1f1f1f;
   outline-offset: 4px;
 }
@@ -1011,6 +1011,11 @@ footer.site-footer a:focus-visible {
     top: 100%;
     left: 0;
     margin-top: 0;
+    /* Leave the button visible while the panel scrolls on short screens. */
+    max-height: calc(100vh - 100%);
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .js-enabled .site-nav.active {
@@ -1253,7 +1258,8 @@ footer.site-footer a:focus-visible {
   gap: clamp(1.25rem, 3vw, 2.5rem);
 }
 
-.prototype-header .site-nav a {
+.prototype-header .site-nav > a,
+.prototype-header .work-dropdown summary {
   font-size: 0.9rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2751,14 +2757,8 @@ footer.site-footer a:focus-visible {
   cursor: pointer;
   list-style: none;
   color: #1f1f1f;
-  font-size: 0.95rem;
 }
 .site-nav .work-dropdown summary::-webkit-details-marker { display: none; }
-.prototype-header .work-dropdown summary {
-  font-size: 0.9rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .site-nav .work-dropdown summary::after {
   content: "";
   width: 0.42em;
@@ -2768,15 +2768,20 @@ footer.site-footer a:focus-visible {
   transform: translateY(-0.13em) rotate(45deg);
 }
 .site-nav .work-dropdown[open] summary::after { transform: translateY(0.1em) rotate(225deg); }
-.site-nav .work-dropdown summary:hover,
-.site-nav .work-dropdown .work-current { text-decoration: underline; text-underline-offset: 0.25em; }
-.site-nav .work-dropdown summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.site-header :is(.logo, .menu-toggle, .site-nav a, .work-dropdown summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+.site-header .work-dropdown-links a:focus-visible { outline-offset: -4px; }
 .site-nav .work-dropdown-links {
   position: absolute;
   top: calc(100% + 0.6rem);
   inset-inline-end: 0;
   z-index: 2;
   min-width: 12rem;
+  max-height: calc(100vh - 4.25rem);
+  max-height: calc(100dvh - 4.25rem);
+  overflow-y: auto;
   background: #f7f5f2;
   border: 1px solid #c8c4bd;
 }
@@ -2789,24 +2794,25 @@ footer.site-footer a:focus-visible {
   letter-spacing: normal;
   text-transform: none;
 }
-.site-nav .work-dropdown-links [aria-current="page"] { text-decoration: underline; }
 .site-nav .work-dropdown-links .work-unavailable { color: #585550; }
 .site-nav .work-dropdown-links small { margin-inline-start: 0.3rem; font-size: 0.78rem; }
 @media (max-width: 760px) {
   .site-nav .work-dropdown summary { min-height: 44px; padding: 1rem 5%; border-top: 1px solid #ddd; }
-  .site-nav .work-dropdown-links { position: static; border: none; border-top: 1px solid #ddd; }
+  .site-nav .work-dropdown-links { position: static; max-height: none; overflow: visible; border: none; border-top: 1px solid #ddd; }
   .site-nav .work-dropdown-links > * { padding-inline-start: calc(5% + 1rem); }
+  .site-header .site-nav :is(a, summary):focus-visible { outline-offset: -4px; }
 }
 
 
 
 /* Editorial overview; the Personal Projects anchor retains the existing rows. */
 .work-index .work-personal-title,
-.work-index .work-main > .work-projects:not(:has(#work-projects-title:target)),
+.work-index .work-main:not(:has(#work-projects-title:target)) > .work-projects,
 .work-index .work-main:has(#work-projects-title:target) > .work-overview,
 .work-index .work-main:has(#work-projects-title:target) .work-all-title { display: none; }
 .work-index .work-main:has(#work-projects-title:target) .work-personal-title { display: block; grid-column: 1 / -1; }
-.work-index .work-main:has(#work-projects-title:target) #work-projects-title { scroll-margin-top: 7.5rem; }
+/* Keep the same top space as All Work, including the sticky mobile header. */
+#work-projects-title { scroll-margin-top: calc(5.25rem + clamp(2.5rem, 5vw, 5rem)); }
 .work-overview {
   display: grid;
   grid-template-columns: 1.28fr 1.12fr .88fr 1fr;
