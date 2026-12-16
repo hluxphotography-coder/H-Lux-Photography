@@ -11,6 +11,7 @@
 .events-dark { background: #181715; color: #f7f5f2; }
 .events-dark .event-back { margin-bottom: 1rem; }
 .events-dark .event-title { margin-bottom: 1rem; display: block; }
+.oxy-campaign-title { text-wrap: balance; }
 .event-meta { color: #d7d0c6; margin: .25rem 0; }
 .event-hero { margin: 2rem 0; }
 .event-hero img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; }
