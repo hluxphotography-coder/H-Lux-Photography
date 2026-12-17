@@ -40,6 +40,7 @@
   margin: clamp(1.6rem, 4vw, 3rem) auto 0;
   padding: 0;
 }
+.events-dark .event-story a { background-color: transparent; }
 .event-story .event-hero { width: min(100%, 63rem); margin: 0 auto; }
 .event-story .event-pair {
   display: grid;

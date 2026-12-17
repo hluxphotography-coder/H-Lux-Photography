@@ -506,8 +506,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let lightboxPosition = lightbox ? lightbox.querySelector("#lightbox-position") : null;
   let currentIndex = 0;
   let activeGalleryLink = null;
-  let touchStartX = 0;
-  let touchEndX = 0;
+  let openingViewport = null;
+  let swipeStart = null;
+  let loadingTimer = null;
   let lightboxMessage = null;
   let lightboxRetry = null;
   let fullscreenMessage = null;
@@ -670,7 +671,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Hide the previous photograph until this request succeeds.
     lightboxImg.classList.add("is-unavailable");
+    clearTimeout(loadingTimer);
     lightboxMessage.textContent = "";
+    loadingTimer = setTimeout(() => {
+      lightboxMessage.textContent = "Loading photograph…";
+    }, 500);
     if (document.activeElement === lightboxRetry && lightboxClose) {
       lightboxClose.focus({ preventScroll: true });
     }
@@ -680,12 +685,20 @@ document.addEventListener("DOMContentLoaded", () => {
     lightboxImg.alt = imgAlt;
     lightboxImg.src = fullSizeUrl;
 
+    // Disabling a focused button can immediately drop focus onto the page body.
+    const focused = document.activeElement;
     if (lightboxPrev) {
       lightboxPrev.disabled = currentIndex === 0;
     }
 
     if (lightboxNext) {
       lightboxNext.disabled = currentIndex === galleryLinks.length - 1;
+    }
+
+    if (focused === lightboxPrev && lightboxPrev.disabled) {
+      lightboxNext.focus({ preventScroll: true });
+    } else if (focused === lightboxNext && lightboxNext.disabled) {
+      lightboxPrev.focus({ preventScroll: true });
     }
 
     if (lightboxPosition) {
@@ -700,6 +713,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!lightbox) return;
 
     activeGalleryLink = galleryLinks[index];
+    openingViewport = { width: window.innerWidth, height: window.innerHeight, y: window.scrollY };
     closeRequested = false;
     exitRequested = false;
     fullscreenRejected = false;
@@ -713,7 +727,27 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.style.overflow = "hidden";
 
     if (lightboxClose) {
-      lightboxClose.focus();
+      lightboxClose.focus({ preventScroll: true });
+    }
+  };
+
+  const revealGalleryLink = link => {
+    if (document.activeElement !== link) return;
+    const { width, height, y } = openingViewport;
+    if (width === window.innerWidth && height === window.innerHeight) {
+      // Safari can adjust scroll while focus moves through the viewer.
+      if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
+      return;
+    }
+
+    const headerBottom = document.querySelector(".site-header").getBoundingClientRect().bottom;
+    const rect = link.getBoundingClientRect();
+    const available = window.innerHeight - headerBottom;
+    const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, headerBottom);
+    // Tall photographs can fill the entire space below the sticky header.
+    if (visible < 0.75 * Math.min(rect.height, available)) {
+      const offset = rect.top + rect.height / 2 - (headerBottom + available / 2);
+      window.scrollBy({ top: offset, behavior: "instant" });
     }
   };
 
@@ -722,6 +756,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     closeRequested = false;
     escapeClosesLightbox = false;
+    swipeStart = null;
+    clearTimeout(loadingTimer);
     lightbox.classList.remove("active");
     lightbox.setAttribute("aria-hidden", "true");
     lightboxImg.removeAttribute("src");
@@ -735,8 +771,12 @@ document.addEventListener("DOMContentLoaded", () => {
     updateFullscreenButton();
 
     if (activeGalleryLink) {
-      activeGalleryLink.focus({ preventScroll: true });
+      const link = activeGalleryLink;
       activeGalleryLink = null;
+      link.focus({ preventScroll: true });
+      revealGalleryLink(link);
+      // A rotation or fullscreen exit can finish reflowing on the next frame.
+      requestAnimationFrame(() => revealGalleryLink(link));
     }
   };
 
@@ -757,19 +797,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const showNextImage = () => {
     if (currentIndex < galleryLinks.length - 1) {
       showImage(currentIndex + 1);
-    }
-  };
-
-  const handleSwipe = () => {
-    const swipeDistance = touchEndX - touchStartX;
-    const minimumSwipeDistance = 50;
-
-    if (Math.abs(swipeDistance) < minimumSwipeDistance) return;
-
-    if (swipeDistance > 0) {
-      showPreviousImage();
-    } else {
-      showNextImage();
     }
   };
 
@@ -808,6 +835,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Inspect the current request so late events cannot reveal a stale image.
       if (!lightbox.classList.contains("active") || !lightboxImg.complete || !lightboxImg.naturalWidth) return;
 
+      clearTimeout(loadingTimer);
       lightboxImg.classList.remove("is-unavailable");
       lightboxMessage.textContent = "";
       lightboxRetry.hidden = true;
@@ -817,6 +845,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!lightbox.classList.contains("active") || !lightboxImg.hasAttribute("src") ||
           !lightboxImg.complete || lightboxImg.naturalWidth) return;
 
+      clearTimeout(loadingTimer);
       lightboxImg.classList.add("is-unavailable");
       lightboxMessage.textContent = "Image could not be loaded.";
       lightboxRetry.hidden = false;
@@ -866,13 +895,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     lightbox.addEventListener("touchstart", (event) => {
-      touchStartX = event.changedTouches[0].screenX;
-    });
+      swipeStart = event.touches.length === 1 && !event.target.closest("button")
+        ? event.touches[0] : null;
+    }, { passive: true });
+
+    lightbox.addEventListener("touchcancel", () => {
+      swipeStart = null;
+    }, { passive: true });
 
     lightbox.addEventListener("touchend", (event) => {
-      touchEndX = event.changedTouches[0].screenX;
-      handleSwipe();
-    });
+      const start = swipeStart;
+      swipeStart = null;
+      if (!start || event.touches.length || event.changedTouches.length !== 1) return;
+      const end = event.changedTouches[0];
+      if (end.identifier !== start.identifier) return;
+
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+      if (dx > 0) showPreviousImage();
+      else showNextImage();
+    }, { passive: true });
 
     document.addEventListener("keydown", (event) => {
       if (!lightbox.classList.contains("active")) return;
