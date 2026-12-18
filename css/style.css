@@ -2433,10 +2433,17 @@ footer.site-footer a:focus-visible {
    Contact — editorial inquiry layout
 ========================= */
 
+/* Leave space above focused fields for the sticky header and their labels. */
+html:has(.contact-editorial:focus-within) {
+  scroll-padding-block: 9.5rem 0.75rem;
+}
+
 .contact-page .contact-editorial {
+  /* Keep phone gutters from consuming more space as text grows. */
+  --contact-gutter: clamp(20px, 5vw, 5rem);
   width: min(100%, 90rem);
   margin-inline: auto;
-  padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 5vw, 5rem) clamp(4rem, 8vw, 7rem);
+  padding: clamp(3rem, 6vw, 5rem) var(--contact-gutter) clamp(4rem, 8vw, 7rem);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: clamp(1rem, 2.5vw, 2rem);
@@ -2445,11 +2452,14 @@ footer.site-footer a:focus-visible {
 
 .contact-page .contact-identity {
   grid-column: 1 / 5;
+  container-type: inline-size;
 }
 
 .contact-page .contact-identity h1 {
   margin-bottom: 2.5rem;
   font-size: clamp(3rem, 7vw, 6rem);
+  font-size: min(clamp(3rem, 7vw, 6rem), 26cqi);
+  overflow-wrap: anywhere;
   line-height: 1.03;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -2536,6 +2546,13 @@ footer.site-footer a:focus-visible {
   background: transparent;
 }
 
+/* Give the native menu room for enlarged labels and its focus outline. */
+.contact-page .form-field select {
+  align-self: center;
+  width: clamp(100%, 13em, 100% + 2 * (var(--contact-gutter) - 8px));
+  padding-inline: clamp(4px, 50% - 6.25em, 0.8rem);
+}
+
 /* Match the initial form state before the change and announcement handlers load. */
 .inquiry-form:has(#inquiry-type option[value="institutional"]:not(:checked)) .institutional-fields {
   display: none;
@@ -2571,6 +2588,11 @@ footer.site-footer a:focus-visible {
 .contact-page .inquiry-form .button:disabled {
   cursor: wait;
   opacity: 0.6;
+}
+
+/* The direct email address must also fit when a submission fails. */
+.contact-page .form-error {
+  overflow-wrap: anywhere;
 }
 
 .contact-page .logo:focus-visible {

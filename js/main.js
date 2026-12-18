@@ -365,42 +365,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =========================
-     Institutional Inquiry Fields
-  ========================= */
-
-  const inquiryType = document.getElementById("inquiry-type");
-  const institutionalFields = document.getElementById("institutional-fields");
-  const institutionalFieldsStatus = document.getElementById("institutional-fields-status");
-  let updateInstitutionalFields = () => {};
-
-  if (inquiryType && institutionalFields) {
-    updateInstitutionalFields = (announce = false) => {
-      const shouldShow = inquiryType.value === "institutional";
-
-      institutionalFields.hidden = !shouldShow;
-      institutionalFields.disabled = !shouldShow;
-
-      if (institutionalFieldsStatus) {
-        if (!announce) {
-          institutionalFieldsStatus.textContent = "";
-        } else {
-          institutionalFieldsStatus.textContent = shouldShow
-            ? "Optional institutional inquiry fields are now available."
-            : "Optional institutional inquiry fields are now hidden.";
-        }
-      }
-    };
-
-    // Let the browser restore draft fields before disabling any hidden controls.
-    window.addEventListener("pageshow", () => updateInstitutionalFields());
-
-    inquiryType.addEventListener("change", () => {
-      updateInstitutionalFields(true);
-    });
-  }
-
-
-  /* =========================
      Form Submission
   ========================= */
 
@@ -478,7 +442,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         contactForm.reset();
-        updateInstitutionalFields();
         setSubmissionState(false);
         showFormMessage(formSuccess);
       } catch {

@@ -66,15 +66,12 @@
         <a class="text-link contact-email" href="mailto:HLuxPhotography@gmail.com">HLuxPhotography@gmail.com</a>
 
         <p class="contact-introduction">
-          For photography inquiries, collaborations, or project-related work, please get in touch.
+          For commissions, collaborations, or questions about my work, email me or use the form.
         </p>
       </div>
 
       <div class="inquiry-panel">
-          <h2>Send an inquiry</h2>
-          <p>
-            Use the form below for photography inquiries, collaborations, and project-related work. You can also email me directly.
-          </p>
+          <h2 id="inquiry-title">Send an inquiry</h2>
           <p class="form-required-note" id="form-required-note">
             Fields marked “required” must be completed.
           </p>
@@ -85,6 +82,7 @@
             action="https://formspree.io/f/xyegzwdn"
             method="post"
             accept-charset="UTF-8"
+            aria-labelledby="inquiry-title"
             aria-describedby="form-required-note"
           >
             <input type="hidden" name="_subject" value="New photography inquiry">
@@ -120,7 +118,7 @@
                   <option value="general">General inquiry</option>
                   <option value="portrait">Portrait photography</option>
                   <option value="event">Event photography</option>
-                  <option value="institutional">Institutional or organizational photography</option>
+                  <option value="institutional">Institution or organization</option>
                   <option value="other">Other</option>
                 </select>
                 <script>
@@ -133,7 +131,20 @@
               </div>
             </div>
 
-            <fieldset class="institutional-fields" id="institutional-fields">
+            <div class="form-field form-field-full message-field">
+              <label for="inquiry-message">Message <span class="required-label">(required)</span></label>
+              <textarea
+                id="inquiry-message"
+                name="message"
+                rows="7"
+                required
+              ></textarea>
+            </div>
+
+            <noscript>
+              <p class="institutional-fields">With JavaScript off, please include institutional or organizational details in your message.</p>
+            </noscript>
+            <fieldset class="institutional-fields" id="institutional-fields" hidden disabled>
               <legend>Institutional or organizational details</legend>
               <p class="field-hint">
                 These fields are optional and help clarify institutional assignments.
@@ -191,16 +202,34 @@
             </fieldset>
 
             <p class="visually-hidden" id="institutional-fields-status" aria-live="polite"></p>
+            <script>
+              // Keep conditional fields out of validation and submission even if the shared script is delayed.
+              (() => {
+                const type = document.getElementById("inquiry-type");
+                const fields = document.getElementById("institutional-fields");
+                const status = document.getElementById("institutional-fields-status");
 
-            <div class="form-field form-field-full message-field">
-              <label for="inquiry-message">Message <span class="required-label">(required)</span></label>
-              <textarea
-                id="inquiry-message"
-                name="message"
-                rows="7"
-                required
-              ></textarea>
-            </div>
+                function sync(announce = false) {
+                  const show = type.value === "institutional";
+                  const changed = fields.hidden === show;
+                  fields.hidden = fields.disabled = !show;
+                  if (!announce) {
+                    status.textContent = "";
+                  } else if (changed) {
+                    status.textContent = show
+                      ? "Optional institutional inquiry fields are now available."
+                      : "Optional institutional inquiry fields are now hidden.";
+                  }
+                }
+
+                type.addEventListener("change", () => sync(true));
+                type.form.addEventListener("reset", () => queueMicrotask(() => sync()));
+                // Let the browser restore institutional answers before disabling unused fields.
+                fields.disabled = false;
+                type.form.addEventListener("submit", () => sync());
+                window.addEventListener("pageshow", () => sync());
+              })();
+            </script>
 
             <details class="project-details">
               <summary>Project details (optional)</summary>
