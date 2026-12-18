@@ -19,25 +19,29 @@
   <meta property="og:site_name" content="Henry Lux Photography">
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    // Use the requested view while the browser resolves the fragment.
+    if (/^#(?:work-projects|fatherhood|observation|labor)-title$/.test(location.hash)) {
+      document.documentElement.classList.add("personal-entry");
+      const release = () => document.documentElement.classList.remove("personal-entry");
+      window.addEventListener("pageshow", release, { once: true });
+      window.addEventListener("hashchange", release, { once: true });
+    }
+  </script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 
 <body class="work-index">
 
   <a href="#main-content" class="skip-link">Skip to main content</a>
+  <a href="#work-projects-title" class="skip-link">Skip to main content</a>
 
   <header class="site-header prototype-header">
     <a href="index.html" class="logo" aria-label="Henry Lux, home">HENRY LUX</a>
 
-    <button
-      type="button"
-      class="menu-toggle"
-      id="menu-toggle"
-      aria-controls="site-nav"
-      aria-expanded="false"
-    >
-      Menu
-    </button>
+    <details class="menu-disclosure">
+      <summary class="menu-toggle" id="menu-toggle" aria-controls="site-nav">Menu</summary>
+    </details>
 
     <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
       <details class="work-dropdown">
@@ -68,17 +72,17 @@
         <p>Fatherhood, Observation, and Labor Creates</p>
       </a>
       <a class="work-overview-card work-overview-events" href="events.html">
-        <img src="images/events/oxy-2018/thumb/oxy-2018-01.jpg" alt="A smiling guest at the Occidental College reception" width="600" height="400" decoding="async">
+        <img src="images/events/oxy-2018/thumb/oxy-2018-01.jpg" alt="A smiling guest at the Occidental College reception" width="600" height="400" loading="lazy" decoding="async">
         <h2>Events</h2>
         <p>Panels, audience Q&amp;A, and receptions</p>
       </a>
       <a class="work-overview-card work-overview-portraits" href="portraits.html">
-        <img src="images/portraits/thumb/portrait-thumb-4.jpg" alt="Headshot of a person with curly hair and earrings" width="800" height="1200" decoding="async">
+        <img src="images/portraits/thumb/portrait-thumb-4.jpg" alt="Headshot of a person with curly hair and earrings" width="800" height="1200" loading="lazy" decoding="async">
         <h2>Portraits</h2>
         <p>Studio portraits and headshots</p>
       </a>
       <a class="work-overview-card work-overview-still" href="still-life.html">
-        <img src="images/still-life/thumb/still-life-thumb-01-eggs-whisk.jpg" alt="Eggs and a whisk casting long shadows" width="1180" height="1200" decoding="async">
+        <img src="images/still-life/thumb/still-life-thumb-01-eggs-whisk.jpg" alt="Eggs and a whisk casting long shadows" width="1180" height="1200" loading="lazy" decoding="async">
         <h2>Still Life</h2>
         <p>Objects and studio studies</p>
       </a>

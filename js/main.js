@@ -1,5 +1,3 @@
-document.documentElement.classList.add("js-enabled");
-
 /* Inline photographs only; the full-image viewer owns its own recovery UI. */
 const initializeInlineImageRecovery = () => {
   const photographs = Array.from(document.querySelectorAll('main#main-content img[src^="images/"]'))
@@ -277,20 +275,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const work = siteNav.querySelector(".work-dropdown");
     const trigger = work.querySelector("summary");
 
-    const setMenu = open => {
+    const menu = menuToggle.closest("details");
+    const closeMenu = () => {
       work.open = false;
-      siteNav.classList.toggle("active", open);
-      menuToggle.setAttribute("aria-expanded", String(open));
-      if (open) siteNav.scrollTop = 0;
+      menu.open = false;
     };
 
-    menuToggle.addEventListener("click", () => {
-      setMenu(!siteNav.classList.contains("active"));
+    menu.addEventListener("toggle", () => {
+      if (menu.open) siteNav.scrollTop = 0;
+      else work.open = false;
     });
 
     const dismissOutside = ({ target }) => {
       if (siteNav.contains(target) || menuToggle.contains(target)) return;
-      if (work.open || siteNav.classList.contains("active")) setMenu(false);
+      if (work.open || menu.open) closeMenu();
     };
     document.addEventListener("pointerdown", dismissOutside);
     document.addEventListener("focusin", event => {
@@ -301,7 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     siteNav.addEventListener("click", event => {
-      if (event.target.closest("a")) setMenu(false);
+      if (event.target.closest("a")) closeMenu();
     });
 
     document.addEventListener("keydown", event => {
@@ -309,19 +307,19 @@ document.addEventListener("DOMContentLoaded", () => {
       if (work.open) {
         work.open = false;
         trigger.focus();
-      } else if (siteNav.classList.contains("active")) {
-        setMenu(false);
+      } else if (menu.open) {
+        closeMenu();
         menuToggle.focus();
       }
     });
 
     mobile.addEventListener("change", () => {
       const hadFocus = siteNav.contains(document.activeElement) || document.activeElement === menuToggle;
-      setMenu(false);
+      closeMenu();
       if (hadFocus) (mobile.matches ? menuToggle : trigger).focus();
     });
     window.addEventListener("pageshow", event => {
-      if (event.persisted) setMenu(false);
+      if (event.persisted) closeMenu();
     });
   }
 
@@ -357,11 +355,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // A normal jump to #main-content would replace the selected view.
-    document.querySelector(".skip-link").addEventListener("click", event => {
+    const skipToWork = event => {
       event.preventDefault();
       main.focus({ preventScroll: true });
       main.scrollIntoView({ block: "start", behavior: "instant" });
-    });
+    };
+    document.querySelectorAll(".skip-link").forEach(link => link.addEventListener("click", skipToWork));
   }
 
 

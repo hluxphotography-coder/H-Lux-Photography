@@ -58,11 +58,6 @@ a {
   #main-content {
     scroll-margin-top: 5.25rem;
   }
-
-  html:not(.js-enabled) #main-content {
-    /* Clear the taller sticky header when fallback navigation stays expanded. */
-    scroll-margin-top: 16rem;
-  }
 }
 
 
@@ -112,8 +107,13 @@ a {
   text-underline-offset: 0.25em;
 }
 
+.menu-disclosure { display: none; }
+.menu-toggle::-webkit-details-marker { display: none; }
+
 .menu-toggle {
-  display: none;
+  display: grid;
+  list-style: none;
+  place-items: center;
   font-family: inherit;
   line-height: inherit;
   color: inherit;
@@ -977,44 +977,26 @@ footer.site-footer a:focus-visible {
 ========================= */
 
 @media (max-width: 760px) {
-  .site-header {
-    align-items: center;
-    flex-wrap: wrap;
-  }
-
   .logo {
     font-size: 0.9rem;
   }
 
-  .menu-toggle {
-    display: none;
-  }
-
-  .site-nav {
-    display: flex;
-    position: static;
-    width: 100%;
-    flex-direction: column;
-    gap: 0;
-    margin-top: 1rem;
-    background: #f7f5f2;
-    border-bottom: 1px solid #ddd;
-  }
-
-  .js-enabled .site-header {
-    flex-wrap: nowrap;
-  }
-
-  .js-enabled .menu-toggle {
+  /* The native disclosure controls the mobile panel, even before scripts load.
+     Its sibling nav stays accessible on desktop regardless of disclosure state. */
+  .menu-disclosure {
     display: block;
   }
 
-  .js-enabled .site-nav {
+  .site-nav {
     display: none;
     position: absolute;
     top: 100%;
     left: 0;
-    margin-top: 0;
+    width: 100%;
+    flex-direction: column;
+    gap: 0;
+    background: #f7f5f2;
+    border-bottom: 1px solid #ddd;
     /* Leave the button visible while the panel scrolls on short screens. */
     max-height: calc(100vh - 100%);
     max-height: calc(100dvh - 100%);
@@ -1022,7 +1004,7 @@ footer.site-footer a:focus-visible {
     overscroll-behavior: contain;
   }
 
-  .js-enabled .site-nav.active {
+  .menu-disclosure[open] + .site-nav {
     display: flex;
   }
 
@@ -2546,6 +2528,11 @@ footer.site-footer a:focus-visible {
   background: transparent;
 }
 
+/* Match the initial form state before the change and announcement handlers load. */
+.inquiry-form:has(#inquiry-type option[value="institutional"]:not(:checked)) .institutional-fields {
+  display: none;
+}
+
 .contact-page .institutional-fields {
   padding: 0;
   margin: 2rem 0;
@@ -2894,9 +2881,20 @@ footer.site-footer a:focus-visible {
 /* Both the collection heading and individual project headings open the list. */
 /* Finish the native jump before the browser restores keyboard focus on reload. */
 html:has(.work-project-title:target) { scroll-behavior: auto; }
+/* A native skip must keep the selected view even without the script. */
+.work-index .skip-link[href="#work-projects-title"],
+.work-index:has(:is(.work-personal-title, .work-project-title):target) .skip-link[href="#main-content"] {
+  display: none;
+}
+.work-index:has(:is(.work-personal-title, .work-project-title):target) .skip-link[href="#work-projects-title"] {
+  display: block;
+}
+
 .work-index .work-personal-title,
 .work-index .work-projects { display: none; }
+.personal-entry .work-main :is(.work-overview, .work-all-title),
 .work-main:has(:is(.work-personal-title, .work-project-title):target) :is(.work-overview, .work-all-title) { display: none; }
+.personal-entry .work-main :is(.work-personal-title, .work-projects),
 .work-main:has(:is(.work-personal-title, .work-project-title):target) :is(.work-personal-title, .work-projects) {
   display: block;
   grid-column: 1 / -1;

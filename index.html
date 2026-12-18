@@ -19,21 +19,20 @@
 
   <link rel="preload" as="image" href="images/projects/full/01-reflection-mirror-blur.jpg" imagesrcset="images/projects/thumbs/01-reflection-mirror-blur-thumb.jpg 1200w, images/projects/full/01-reflection-mirror-blur.jpg 2400w" imagesizes="100vw" fetchpriority="high">
   <link rel="stylesheet" href="css/cinematic-home.css">
+  <style>
+    .opening-pending .project-image { aspect-ratio: 1200 / 800; }
+    .opening-pending .observation-feature .project-image { aspect-ratio: 1200 / 791; }
+    .opening-pending .project-image img { display: none; }
+  </style>
 </head>
 <body>
 <a class="skip" href="#selected-work">Skip to selected work</a>
 <header class="site-header prototype-header">
     <a href="index.html" class="logo" aria-label="Henry Lux, home" aria-current="page">HENRY LUX</a>
 
-    <button
-      type="button"
-      class="menu-toggle"
-      id="menu-toggle"
-      aria-controls="site-nav"
-      aria-expanded="false"
-    >
-      Menu
-    </button>
+    <details class="menu-disclosure">
+      <summary class="menu-toggle" id="menu-toggle" aria-controls="site-nav">Menu</summary>
+    </details>
 
     <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
       <details class="work-dropdown">
@@ -58,6 +57,17 @@
 
  <div class="cover-type"><p class="cover-line">New York photographer</p><h1 id="photographer-name"><span>HENRY</span> <span>LUX</span></h1><div class="cover-bottom"><a id="cover-story" href="fatherhood.html">From Fatherhood</a><a class="discover-link" href="#selected-work">Explore the work</a><button id="motion-toggle" type="button" hidden>Pause motion</button></div></div>
 </section>
+<script>
+  // Keep native lazy images out of the opening request queue unless the visitor moves on.
+  (() => {
+    const first = document.querySelector('.cover-first');
+    if (location.hash || scrollY || innerHeight > 1100 || first.complete || !first.decode) return;
+    const release = () => document.body.classList.remove('opening-pending');
+    addEventListener('scroll', release, { once: true, passive: true });
+    first.decode().then(release, release);
+    document.body.classList.add('opening-pending');
+  })();
+</script>
 <section id="selected-work" class="selected-work" aria-labelledby="selected-work-title" tabindex="-1">
  <div class="section-top"><h2 class="eyebrow" id="selected-work-title">Selected work</h2><a class="underlined" href="projects.html">All Work</a></div>
  <article class="fatherhood-feature">
