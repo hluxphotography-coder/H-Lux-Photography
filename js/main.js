@@ -391,7 +391,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    updateInstitutionalFields();
+    // Let the browser restore draft fields before disabling any hidden controls.
+    window.addEventListener("pageshow", () => updateInstitutionalFields());
 
     inquiryType.addEventListener("change", () => {
       updateInstitutionalFields(true);

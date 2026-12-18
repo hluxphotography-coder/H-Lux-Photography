@@ -123,6 +123,13 @@
                   <option value="institutional">Institutional or organizational photography</option>
                   <option value="other">Other</option>
                 </select>
+                <script>
+                  // Set the initial choice before the browser restores any saved form values.
+                  const inquiries = new URLSearchParams(location.search).getAll("inquiry");
+                  if (inquiries.length === 1 && inquiries[0] === "event") {
+                    document.getElementById("inquiry-type").value = "event";
+                  }
+                </script>
               </div>
             </div>
 
@@ -139,7 +146,6 @@
                     type="text"
                     id="assignment-type"
                     name="event_or_assignment_type"
-                    autocomplete="off"
                   >
                 </div>
 
@@ -151,7 +157,6 @@
                     name="estimated_attendance"
                     min="1"
                     inputmode="numeric"
-                    autocomplete="off"
                   >
                 </div>
 
@@ -161,7 +166,6 @@
                     type="text"
                     id="coverage-duration"
                     name="expected_coverage_duration"
-                    autocomplete="off"
                     placeholder="For example, 4 hours"
                   >
                 </div>
@@ -228,7 +232,6 @@
                   type="date"
                   id="preferred-date"
                   name="preferred_event_or_project_date"
-                  autocomplete="off"
                 >
               </div>
 
@@ -238,7 +241,6 @@
                   type="text"
                   id="inquiry-location"
                   name="location"
-                  autocomplete="off"
                 >
               </div>
               </div>
