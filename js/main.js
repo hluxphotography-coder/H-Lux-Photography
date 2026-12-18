@@ -1,6 +1,6 @@
 /* Inline photographs only; the full-image viewer owns its own recovery UI. */
 const initializeInlineImageRecovery = () => {
-  const photographs = Array.from(document.querySelectorAll('main#main-content img[src^="images/"]'))
+  const photographs = Array.from(document.querySelectorAll('main#main-content img[src^="images/"], .event-story img[data-src]'))
     .filter(image => !image.closest("#lightbox"));
   if (!photographs.length) return;
 
@@ -658,6 +658,56 @@ document.addEventListener("DOMContentLoaded", () => {
     restoreViewerFocus();
   };
 
+  // Only event links declare original dimensions. Keep the cached browsing
+  // image at those proportions until the selected original has decoded.
+  let selection = 0;
+  let preview = null;
+  let detachThumbnail = null;
+  const clearPreview = () => {
+    detachThumbnail?.();
+    detachThumbnail = null;
+    preview?.remove();
+    preview = null;
+  };
+
+  const showPreview = (link, thumbnail, alt) => {
+    const id = ++selection;
+    if (preview && preview.dataset.target === link.href) return; // Retry
+    clearPreview();
+    const width = Number(link.dataset.fullWidth);
+    const height = Number(link.dataset.fullHeight);
+    if (!thumbnail || !width || !height) return;
+
+    const show = () => {
+      if (id !== selection || preview || !thumbnail.complete || !thumbnail.naturalWidth ||
+          !thumbnail.currentSrc || !lightboxImg.classList.contains("is-unavailable")) return;
+      const buffer = new Image();
+      buffer.className = "lightbox-content lightbox-preview";
+      buffer.dataset.target = link.href;
+      buffer.alt = alt;
+      buffer.style.setProperty("--full-width", width + "px");
+      buffer.style.setProperty("--ratio", String(width / height));
+      buffer.src = thumbnail.currentSrc;
+
+      const mount = () => {
+        if (id !== selection || !buffer.naturalWidth || !lightboxImg.classList.contains("is-unavailable")) return;
+        preview = buffer;
+        lightboxImg.before(preview);
+        if (lightboxMessage.textContent === "Loading photograph…" && lightboxRetry.hidden) {
+          lightboxMessage.textContent = "Loading full resolution…";
+        }
+      };
+      if (buffer.complete) mount();
+      else buffer.addEventListener("load", mount, { once: true });
+    };
+
+    if (thumbnail.complete && thumbnail.naturalWidth) show();
+    else {
+      thumbnail.addEventListener("load", show, { once: true });
+      detachThumbnail = () => thumbnail.removeEventListener("load", show);
+    }
+  };
+
   const showImage = (index) => {
     if (!galleryLinks.length || !lightboxImg) return;
 
@@ -673,7 +723,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clearTimeout(loadingTimer);
     lightboxMessage.textContent = "";
     loadingTimer = setTimeout(() => {
-      lightboxMessage.textContent = "Loading photograph…";
+      lightboxMessage.textContent = preview ? "Loading full resolution…" : "Loading photograph…";
     }, 500);
     if (document.activeElement === lightboxRetry && lightboxClose) {
       lightboxClose.focus({ preventScroll: true });
@@ -683,6 +733,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lightboxImg.removeAttribute("src");
     lightboxImg.alt = imgAlt;
     lightboxImg.src = fullSizeUrl;
+    showPreview(currentLink, thumbnail, imgAlt);
 
     // Disabling a focused button can immediately drop focus onto the page body.
     const focused = document.activeElement;
@@ -757,6 +808,8 @@ document.addEventListener("DOMContentLoaded", () => {
     escapeClosesLightbox = false;
     swipeStart = null;
     clearTimeout(loadingTimer);
+    ++selection;
+    clearPreview();
     lightbox.classList.remove("active");
     lightbox.setAttribute("aria-hidden", "true");
     lightboxImg.removeAttribute("src");
@@ -830,12 +883,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     lightbox.addEventListener("fullscreenerror", reportFullscreenError);
 
-    lightboxImg.addEventListener("load", () => {
-      // Inspect the current request so late events cannot reveal a stale image.
+    const failedOriginal = () => {
+      clearTimeout(loadingTimer);
+      lightboxImg.classList.add("is-unavailable");
+      lightboxMessage.textContent = "Image could not be loaded.";
+      lightboxRetry.hidden = false;
+    };
+
+    lightboxImg.addEventListener("load", async () => {
       if (!lightbox.classList.contains("active") || !lightboxImg.complete || !lightboxImg.naturalWidth) return;
+
+      // A swipe, close or retry can supersede the request while decoding.
+      if (galleryLinks[currentIndex].dataset.fullWidth && lightboxImg.decode) {
+        const id = selection;
+        const url = lightboxImg.src;
+        const current = () => id === selection && lightbox.classList.contains("active") &&
+          lightboxImg.src === url && lightboxImg.currentSrc === url;
+        try {
+          await lightboxImg.decode();
+        } catch {
+          if (current()) failedOriginal();
+          return;
+        }
+        if (!current() || !lightboxImg.naturalWidth) return;
+      }
 
       clearTimeout(loadingTimer);
       lightboxImg.classList.remove("is-unavailable");
+      clearPreview();
       lightboxMessage.textContent = "";
       lightboxRetry.hidden = true;
     });
@@ -843,11 +918,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lightboxImg.addEventListener("error", () => {
       if (!lightbox.classList.contains("active") || !lightboxImg.hasAttribute("src") ||
           !lightboxImg.complete || lightboxImg.naturalWidth) return;
-
-      clearTimeout(loadingTimer);
-      lightboxImg.classList.add("is-unavailable");
-      lightboxMessage.textContent = "Image could not be loaded.";
-      lightboxRetry.hidden = false;
+      failedOriginal();
     });
 
     lightboxRetry.addEventListener("click", () => {

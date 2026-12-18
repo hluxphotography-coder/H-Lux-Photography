@@ -90,3 +90,63 @@
   background: #393631;
 }
 .events-dark #lightbox button:focus-visible { outline-color: #f7f5f2; }
+
+/* A responsive source must not add a box to a pairing or cover. */
+.event-story picture, .event-card picture { display: contents; }
+.event-story img[data-src] { visibility: hidden; }
+
+/* Fit the browsing image into the same frame as the original during decode. */
+#lightbox:has(.lightbox-preview) { container-type: size; }
+#lightbox:has(.lightbox-preview) #lightbox-img.is-unavailable { display: none; }
+#lightbox .lightbox-preview {
+  --frame-width: calc(100vw - 8rem);
+  --frame-height: 82vh;
+  width: min(var(--full-width), var(--frame-width), calc(var(--frame-height) * var(--ratio)));
+  height: auto;
+  aspect-ratio: var(--ratio);
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  #lightbox .lightbox-preview {
+    --frame-width: calc(100vw - 1.5rem);
+    --frame-height: calc(100vh - 9rem);
+  }
+}
+@media (width > 760px) and (max-height: 500px) {
+  #lightbox .lightbox-preview { --frame-width: 100cqw; --frame-height: 100cqh; }
+}
+#lightbox:fullscreen .lightbox-preview {
+  --frame-width: 100cqw;
+  --frame-height: 100cqh;
+  width: min(var(--full-width), var(--frame-width), calc(var(--frame-height) * var(--ratio)));
+}
+
+/* Keep the quiet loading notice in the margin while the image is visible. */
+#lightbox:has(.lightbox-preview) .lightbox-feedback:has(.lightbox-retry[hidden]) {
+  top: var(--viewer-top);
+  left: var(--viewer-left);
+  transform: none;
+  color: #f7f5f2;
+  background: #181715;
+  width: auto;
+  font-size: 13px;
+  line-height: 20px;
+  padding: 0 3px;
+}
+@media (width > 760px) and (max-height: 500px) {
+  #lightbox:has(.lightbox-preview) .lightbox-feedback:has(.lightbox-retry[hidden]) {
+    top: auto;
+    bottom: var(--viewer-bottom);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #lightbox:fullscreen:has(.lightbox-preview) .lightbox-feedback:has(.lightbox-retry[hidden]) {
+    top: auto;
+    bottom: var(--viewer-bottom);
+  }
+}
+#lightbox:has(.lightbox-preview) .lightbox-feedback:has(.lightbox-retry:not([hidden])) {
+  background: #181715;
+  padding: 12px;
+  width: min(18rem, calc(100% - 8rem));
+}
