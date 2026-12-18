@@ -2301,6 +2301,14 @@ footer.site-footer a:focus-visible {
   margin-bottom: clamp(3rem, 5vw, 5rem);
 }
 
+.portraits-portfolio .project-end {
+  column-gap: 1.5rem;
+}
+
+.portrait-inquiry:hover .gallery-link-label {
+  text-decoration-thickness: 2px;
+}
+
 .selected-portfolio .portfolio-grid a:focus-visible,
 .selected-portfolio .logo:focus-visible {
   outline: 2px solid #1f1f1f;

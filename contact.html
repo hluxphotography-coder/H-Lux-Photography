@@ -126,8 +126,8 @@
                 <script>
                   // Set the initial choice before the browser restores any saved form values.
                   const inquiries = new URLSearchParams(location.search).getAll("inquiry");
-                  if (inquiries.length === 1 && inquiries[0] === "event") {
-                    document.getElementById("inquiry-type").value = "event";
+                  if (inquiries.length === 1 && ["event", "portrait"].includes(inquiries[0])) {
+                    document.getElementById("inquiry-type").value = inquiries[0];
                   }
                 </script>
               </div>
