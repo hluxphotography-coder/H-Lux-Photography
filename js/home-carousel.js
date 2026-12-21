@@ -16,6 +16,15 @@
         "small": "images/projects/observation/thumb/observation-01-yellow-helmets-thumb.jpg"
     },
     {
+        "src": "images/still-life/dr-martens/large/dr-martens-03.jpg",
+        "label": "From Still Life",
+        "alt": "Yellow welt stitching runs diagonally between black leather and the ridged sole of a boot.",
+        "pos": "50% 48%",
+        "href": "dr-martens.html",
+        "layer": "cover-still-life",
+        "preload": "fade"
+    },
+    {
         "src": "images/projects/labor-creates/full/17-man-walking-past-delivery-truck.jpg",
         "label": "From Labor Creates",
         "alt": "A man walks with his head down in front of a delivery truck, with two people in red shirts behind him.",
@@ -48,67 +57,14 @@
   const smallScreen = matchMedia('(max-width: 680px) and (max-resolution: 2dppx)');
   const dwell = 5000, duration = 1600;
 
-  // Reserve the same space for the face on Portraits throughout the loop.
-  // Measure the rendered controls, including wrapping, larger text and insets.
-  const portrait = matchMedia('(max-width: 760px) and (orientation: portrait)');
-  const type = hero.querySelector('.cover-type');
-  const title = type.querySelector('h1');
-  const line = type.querySelector('.cover-line');
-  const controls = type.querySelector('.cover-bottom');
-
-  function fitTitle() {
-    hero.classList.remove('is-compact');
-    hero.style.removeProperty('--tight-label');
-    hero.style.removeProperty('--tight-title');
-    if (!portrait.matches) {
-      hero.style.removeProperty('--controls-extra');
-      hero.style.removeProperty('--inset-trim');
-      return;
-    }
-
-    // Undo any previous accommodation before measuring the 2400 x 1601 crop.
-    const box = cover.getBoundingClientRect();
-    const trim = parseFloat(hero.style.getPropertyValue('--inset-trim')) || 0;
-    const extra = parseFloat(hero.style.getPropertyValue('--controls-extra')) || 0;
-    const height = box.height + trim;
-    const scaledHeight = box.width * 1601 / 2400;
-    const full = Math.max(height, scaledHeight);
-    const lip = box.top + (height - full) * .42 + full * .70;
-    const lineTop = () => line.getBoundingClientRect().top - extra;
-    const shortage = Math.max(0, lip - lineTop());
-    const compact = title.getBoundingClientRect().top - extra < lip + 10 || shortage > 29;
-    hero.classList.toggle('is-compact', compact);
-    const needed = compact ? Math.max(0, lip - lineTop()) : shortage;
-    const reduceTitle = compact ? Math.min(4, needed) : Math.max(0, needed - 15);
-    const reduceLabel = compact ? Math.min(2, Math.max(0, needed - 4)) : Math.min(15, needed);
-    hero.style.setProperty('--tight-title', reduceTitle + 'px');
-    hero.style.setProperty('--tight-label', reduceLabel + 'px');
-
-    // Use available inset space first. Only enlarged controls may need to scroll.
-    const overflow = Math.max(0, Math.ceil(lip - lineTop() - .1));
-    const inset = parseFloat(getComputedStyle(type).paddingBottom);
-    const available = Math.max(0, Math.floor((height - scaledHeight) * .70));
-    const recovered = inset > 6 ? Math.min(overflow, inset, available) : 0;
-    const newTrim = Math.ceil(recovered / .70);
-    if (newTrim !== trim) hero.style.setProperty('--inset-trim', newTrim + 'px');
-    if (overflow - recovered !== extra) hero.style.setProperty('--controls-extra', overflow - recovered + 'px');
-  }
-
-  const resize = new ResizeObserver(fitTitle);
-  resize.observe(cover);
-  resize.observe(controls);
-  resize.observe(type, {box: 'border-box'});
-  window.addEventListener('resize', fitTitle);
-  portrait.addEventListener('change', fitTitle);
-  document.fonts.ready.then(fitTitle);
-
   let current = cover.querySelector('.cover-first');
   let index = 0, credited = 0;
   let incoming, fade, prepared, press;
   let timer, animationFrame, deadline, remaining = dwell, generation = 0;
   let paused = false, ready = false;
   const nextIndex = () => (index + 1) % frames.length;
-  const canPlay = () => ready && !paused && !press && !motion.matches && !document.hidden;
+  // Use the motion state applied by label() so a fade and its credit stop together.
+  const canPlay = () => ready && !paused && !press && !button.hidden && !document.hidden;
 
   function label() {
     button.hidden = motion.matches;
@@ -122,9 +78,15 @@
     photo.alt = frame.alt;
     if (n === 0) photo.className = 'cover-first';
     else photo.style.objectPosition = frame.pos;
-    photo.setAttribute('aria-hidden', 'true');
+    // Fade the Still Life contrast layer and its image as a single slide.
+    const slide = frame.layer ? document.createElement('div') : photo;
+    if (frame.layer) {
+      slide.className = frame.layer;
+      slide.append(photo);
+    }
+    slide.setAttribute('aria-hidden', 'true');
     photo.src = smallScreen.matches && frame.small ? frame.small : frame.src;
-    prepared = {index: n, photo, decoded: photo.decode().then(() => true, () => false)};
+    prepared = {index: n, photo, slide, decoded: photo.decode().then(() => true, () => false)};
     return prepared;
   }
 
@@ -183,11 +145,14 @@
       resume();
       return;
     }
-    incoming = job.photo;
+    incoming = job.slide;
     cover.append(incoming);
     fade = incoming.animate([{opacity: 0}, {opacity: 1}], {
       duration, easing: 'ease-in-out', fill: 'forwards'
     });
+    // Give the full-size macro the extra 1.6 seconds of Observation's fade.
+    const following = (job.index + 1) % frames.length;
+    if (frames[following].preload === 'fade') prepare(following);
     followFade();
   }
 
@@ -198,7 +163,7 @@
       followFade();
       return;
     }
-    // Only Events gets a head start, during the five-second Portraits hold.
+    // Reuse a pending download or start preparing Events during Portraits.
     if (frames[nextIndex()].preload) prepare(nextIndex());
     deadline = performance.now() + remaining;
     timer = setTimeout(advance, remaining);
@@ -259,7 +224,6 @@
     resume();
   });
   label();
-  fitTitle();
   current.decode().catch(() => {}).then(() => {
     ready = true;
     resume();

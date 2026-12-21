@@ -67,6 +67,66 @@
     first.decode().then(release, release);
     document.body.classList.add('opening-pending');
   })();
+
+  // Measure the title before first paint, even if the carousel script is delayed.
+  (() => {
+    const hero = document.querySelector('.cover');
+    const cover = hero.querySelector('.cover-pictures');
+    // Reserve the same space for the face on Portraits throughout the loop.
+    // Measure the rendered controls, including wrapping, larger text and insets.
+    const portrait = matchMedia('(max-width: 760px) and (orientation: portrait)');
+    const type = hero.querySelector('.cover-type');
+    const title = type.querySelector('h1');
+    const line = type.querySelector('.cover-line');
+    const controls = type.querySelector('.cover-bottom');
+
+    function fitTitle() {
+      hero.classList.remove('is-compact');
+      hero.style.removeProperty('--tight-label');
+      hero.style.removeProperty('--tight-title');
+      if (!portrait.matches) {
+        hero.style.removeProperty('--controls-extra');
+        hero.style.removeProperty('--inset-trim');
+        return;
+      }
+
+      // Undo any previous accommodation before measuring the 2400 x 1601 crop.
+      const box = cover.getBoundingClientRect();
+      const trim = parseFloat(hero.style.getPropertyValue('--inset-trim')) || 0;
+      const extra = parseFloat(hero.style.getPropertyValue('--controls-extra')) || 0;
+      const height = box.height + trim;
+      const scaledHeight = box.width * 1601 / 2400;
+      const full = Math.max(height, scaledHeight);
+      const lip = box.top + (height - full) * .42 + full * .70;
+      const lineTop = () => line.getBoundingClientRect().top - extra;
+      const shortage = Math.max(0, lip - lineTop());
+      const compact = title.getBoundingClientRect().top - extra < lip + 10 || shortage > 29;
+      hero.classList.toggle('is-compact', compact);
+      const needed = compact ? Math.max(0, lip - lineTop()) : shortage;
+      const reduceTitle = compact ? Math.min(4, needed) : Math.max(0, needed - 15);
+      const reduceLabel = compact ? Math.min(2, Math.max(0, needed - 4)) : Math.min(15, needed);
+      hero.style.setProperty('--tight-title', reduceTitle + 'px');
+      hero.style.setProperty('--tight-label', reduceLabel + 'px');
+
+      // Use available inset space first. Only enlarged controls may need to scroll.
+      const overflow = Math.max(0, Math.ceil(lip - lineTop() - .1));
+      const inset = parseFloat(getComputedStyle(type).paddingBottom);
+      const available = Math.max(0, Math.floor((height - scaledHeight) * .70));
+      const recovered = inset > 6 ? Math.min(overflow, inset, available) : 0;
+      const newTrim = Math.ceil(recovered / .70);
+      if (newTrim !== trim) hero.style.setProperty('--inset-trim', newTrim + 'px');
+      if (overflow - recovered !== extra) hero.style.setProperty('--controls-extra', overflow - recovered + 'px');
+    }
+
+    const resize = new ResizeObserver(fitTitle);
+    resize.observe(cover);
+    resize.observe(controls);
+    resize.observe(type, {box: 'border-box'});
+    window.addEventListener('resize', fitTitle);
+    portrait.addEventListener('change', fitTitle);
+    document.fonts.ready.then(fitTitle);
+    fitTitle();
+  })();
 </script>
 <section id="selected-work" class="selected-work" aria-labelledby="selected-work-title" tabindex="-1">
  <div class="section-top"><h2 class="eyebrow" id="selected-work-title">Selected work</h2><a class="underlined" href="projects.html">All Work</a></div>
@@ -78,6 +138,20 @@
  <article class="observation-feature"><a class="project-image" href="observation.html" aria-label="Explore Observation"><img src="images/projects/observation/thumb/observation-03-walkers-shadows-thumb.jpg" width="1200" height="791" alt="Two walkers with long shadows on a city sidewalk, in black and white." loading="lazy" decoding="async"></a><div class="project-caption"><h3><a href="observation.html">Observation</a></h3><p>Light, gesture, and the everyday.</p></div></article>
  <article class="labor-feature"><a class="project-image" href="labor-creates.html" aria-label="Explore Labor Creates"><img src="images/projects/labor-creates/thumbs/06-ebike-worker-waiting-thumb.jpg" width="1200" height="800" alt="A delivery worker waiting on an e-bike at a New York curb." loading="lazy" decoding="async"></a><div class="project-caption"><h3><a href="labor-creates.html">Labor Creates</a></h3><p>Work, hustle, and survival in New York.</p></div></article>
  </div>
+ <a class="still-life-feature" href="still-life.html" aria-labelledby="still-life-link">
+  <div class="project-image">
+   <img src="images/still-life/dr-martens/thumb/dr-martens-thumb-04.jpg"
+    srcset="images/still-life/dr-martens/thumb/dr-martens-thumb-04.jpg 1200w, images/still-life/dr-martens/large/dr-martens-04.jpg 2400w"
+    sizes="auto, (max-width: 760px) calc(100vw - 40px), (max-width: 1600px) 52.2vw, 835px"
+    width="1200" height="800" loading="lazy" decoding="async"
+    alt="Two black leather boots overlap, with yellow stitching following the curve of each toe.">
+  </div>
+  <div class="project-caption">
+   <h3>Still Life</h3>
+   <p>Objects and studio studies.</p>
+   <span class="text-link" id="still-life-link"><span class="gallery-link-label">View Still Life</span> <span aria-hidden="true">&#8594;</span></span>
+  </div>
+ </a>
 </section>
 <section class="service-spread" id="portraits-events" aria-labelledby="inquiry-title">
 <h2 id="inquiry-title">Portraits &amp; Events</h2>
