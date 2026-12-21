@@ -8,7 +8,6 @@ const initializeInlineImageRecovery = () => {
   const failed = new Set();
   const states = new Map(photographs.map(image => [image, {
     automaticAttempts: 0,
-    automaticArmed: false,
     inFlight: false
   }]));
   const queued = new Map();
@@ -35,7 +34,13 @@ const initializeInlineImageRecovery = () => {
 
   const positionFallback = image => {
     const view = fallbacks.get(image);
-    if (!view || view.panel.hidden) return;
+    if (!view) return;
+    // WebKit can render a broken thumbnail as a square. Reserve the original
+    // proportions during recovery, including after a responsive width change.
+    if (view.ratio) {
+      const width = image.getBoundingClientRect().width;
+      image.style.height = `${width / view.ratio}px`;
+    }
     const photo = image.getBoundingClientRect();
     const host = view.host.getBoundingClientRect();
     Object.assign(view.panel.style, {
@@ -70,7 +75,6 @@ const initializeInlineImageRecovery = () => {
     const host = sibling.parentElement;
     const panel = document.createElement("div");
     panel.className = "inline-image-fallback";
-    panel.hidden = true;
     const content = document.createElement("div");
     content.className = "inline-image-fallback-content";
     const label = document.createElement("p");
@@ -86,11 +90,17 @@ const initializeInlineImageRecovery = () => {
     descriptionViewport.append(description);
     const retry = document.createElement("button");
     retry.type = "button";
+    retry.textContent = "Retry image";
+    retry.setAttribute("aria-label", `Retry image: ${image.alt}`);
     content.append(label, descriptionViewport, retry);
     panel.append(content);
     // A sibling overlay needs no wrapper and never nests a button inside a link.
     sibling.after(panel);
-    const view = { host, panel, retry, descriptionViewport };
+    const width = Number(image.getAttribute("width"));
+    const height = Number(image.getAttribute("height"));
+    const ratio = width > 0 && height > 0 && !image.style.height &&
+      image.closest(".gallery, .project-intro-image") ? width / height : 0;
+    const view = { host, panel, retry, descriptionViewport, ratio };
     fallbacks.set(image, view);
     resizeObserver?.observe(image);
     resizeObserver?.observe(host);
@@ -103,39 +113,47 @@ const initializeInlineImageRecovery = () => {
       updateFallbacks();
       scheduleWake();
     });
-    panel.addEventListener("focusout", () => queueMicrotask(updateFallbacks));
+    descriptionViewport.addEventListener("blur", () => positionFallback(image));
     return view;
   };
 
+  const removeFallback = image => {
+    const { panel, host, ratio } = fallbacks.get(image);
+    const hadFocus = panel.contains(document.activeElement);
+    if (ratio) image.style.removeProperty("height");
+    panel.remove();
+    fallbacks.delete(image);
+    resizeObserver?.unobserve(image);
+    if (!Array.from(fallbacks.values()).some(view => view.host === host)) {
+      resizeObserver?.unobserve(host);
+      host.classList.remove("inline-image-recovery-host");
+    }
+
+    // Return the keyboard to the photograph only if its retry UI held focus.
+    if (hadFocus) {
+      const target = image.closest("a[href]") || image;
+      if (target === image && !image.hasAttribute("tabindex")) {
+        image.tabIndex = -1;
+        image.addEventListener("blur", () => image.removeAttribute("tabindex"), { once: true });
+      }
+      target.focus({ preventScroll: true });
+    }
+    return hadFocus;
+  };
+
   const updateFallbacks = () => {
-    failed.forEach(createFallback);
-    fallbacks.forEach((view, image) => {
-      const unavailable = failed.has(image);
-      // Keep a recovered control only while focused, without covering the photograph.
-      view.panel.hidden = !unavailable && !view.panel.contains(document.activeElement);
-      view.panel.classList.toggle("is-recovered", !unavailable);
-      view.panel.classList.toggle("has-description-focus", document.activeElement === view.descriptionViewport);
-      view.retry.textContent = unavailable ? "Retry image" : "Image loaded";
-      view.retry.setAttribute("aria-label", `${unavailable ? "Retry image" : "Image loaded"}: ${image.alt}`);
-      view.retry.setAttribute("aria-disabled", String(!unavailable || manualPending.has(image) || !isEligible(image)));
-      if (!view.panel.hidden && getComputedStyle(view.host).position === "static") {
+    failed.forEach(image => {
+      const view = createFallback(image);
+      view.retry.setAttribute("aria-disabled", String(manualPending.has(image) || !isEligible(image)));
+      if (getComputedStyle(view.host).position === "static") {
         view.host.classList.add("inline-image-recovery-host");
       }
       positionFallback(image);
     });
 
     if (!failed.size) {
-      fallbacks.forEach(view => {
-        if (!Array.from(fallbacks.values()).some(other => other.host === view.host && !other.panel.hidden)) {
-          view.host.classList.remove("inline-image-recovery-host");
-        }
-      });
-    }
-
-    if (!failed.size) {
       announcedFailure = false;
       window.clearTimeout(announcementTimer);
-      if (status.textContent !== "Image loaded.") status.textContent = "";
       return;
     }
 
@@ -148,12 +166,10 @@ const initializeInlineImageRecovery = () => {
     }
   };
 
-  const finishManualAttempt = image => {
+  const reportManualFailure = image => {
     if (manualPending.delete(image)) {
       window.clearTimeout(announcementTimer);
-      status.textContent = failed.has(image)
-        ? "Image is still unavailable. You can retry again."
-        : "Image loaded.";
+      status.textContent = "Image is still unavailable. You can retry again.";
     }
   };
 
@@ -168,7 +184,7 @@ const initializeInlineImageRecovery = () => {
 
   const queueAutomatic = image => {
     const state = states.get(image);
-    if (!onlineHint || !state.automaticArmed ||
+    if (!onlineHint ||
         state.automaticAttempts >= automaticDelays.length || queued.has(image) || !isEligible(image)) return;
 
     queued.set(image, {
@@ -193,7 +209,7 @@ const initializeInlineImageRecovery = () => {
     if (!isEligible(image) || (job.kind === "automatic" &&
         (!onlineHint || state.automaticAttempts >= automaticDelays.length))) {
       // Native responsive/lazy loading may have started its own request meanwhile.
-      finishManualAttempt(image);
+      reportManualFailure(image);
       updateFallbacks();
       scheduleWake();
       return;
@@ -202,8 +218,11 @@ const initializeInlineImageRecovery = () => {
     if (job.kind === "automatic") state.automaticAttempts += 1;
     state.inFlight = true;
     nextStartAt = Date.now() + 500;
-    // Leave srcset/sizes intact so the browser still selects the right candidate.
-    image.setAttribute("src", image.getAttribute("src"));
+    // WebKit can reuse a failed request on identical assignment. Reset only src,
+    // leaving the browser's responsive source selection intact.
+    const src = image.getAttribute("src");
+    image.removeAttribute("src");
+    image.setAttribute("src", src);
     updateFallbacks();
     scheduleWake();
   }
@@ -213,7 +232,7 @@ const initializeInlineImageRecovery = () => {
     if (!image.complete || image.naturalWidth > 0 || !image.getAttribute("src")) return;
     states.get(image).inFlight = false;
     failed.add(image);
-    finishManualAttempt(image);
+    reportManualFailure(image);
     updateFallbacks();
     queueAutomatic(image);
   };
@@ -221,13 +240,16 @@ const initializeInlineImageRecovery = () => {
   photographs.forEach(image => {
     image.addEventListener("error", () => recordFailure(image));
     image.addEventListener("load", () => {
-      if (!image.complete || !image.naturalWidth) return;
-      const state = states.get(image);
-      state.inFlight = false;
-      state.automaticArmed = false;
+      if (!image.complete || !image.naturalWidth || !failed.has(image)) return;
+      states.get(image).inFlight = false;
       failed.delete(image);
       queued.delete(image);
-      finishManualAttempt(image);
+      const hadFocus = removeFallback(image);
+      // Announce an interaction or the end of a batch, not every background load.
+      if (manualPending.delete(image) || hadFocus || !failed.size) {
+        window.clearTimeout(announcementTimer);
+        status.textContent = "Image loaded.";
+      }
       updateFallbacks();
       scheduleWake();
     });
@@ -243,10 +265,7 @@ const initializeInlineImageRecovery = () => {
   window.addEventListener("online", () => {
     // This is permission to attempt recovery, not proof that the server is reachable.
     onlineHint = true;
-    failed.forEach(image => {
-      states.get(image).automaticArmed = true;
-      queueAutomatic(image);
-    });
+    failed.forEach(queueAutomatic);
   });
 
   window.addEventListener("offline", () => {
@@ -255,7 +274,7 @@ const initializeInlineImageRecovery = () => {
     wakeTimer = null;
     const cancelled = Array.from(queued.keys());
     queued.clear();
-    cancelled.forEach(finishManualAttempt);
+    cancelled.forEach(reportManualFailure);
     updateFallbacks();
   });
 };

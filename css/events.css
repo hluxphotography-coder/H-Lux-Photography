@@ -52,14 +52,14 @@
 .event-story .event-pair-stage { width: 94%; justify-self: end; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); }
 .event-story .event-pair-audience { width: 95%; }
 .event-story .event-pair-close { width: 93%; justify-self: end; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-.event-story .event-pair-room a:last-child,
-.event-story .event-pair-audience a:last-child { margin-top: clamp(.5rem, 2vw, 1.8rem); }
+.event-story .event-pair-room a:last-of-type,
+.event-story .event-pair-audience a:last-of-type { margin-top: clamp(.5rem, 2vw, 1.8rem); }
 .event-story .event-pair-stage a:first-child,
 .event-story .event-pair-close a:first-child { margin-top: clamp(.5rem, 2vw, 1.8rem); }
 .event-story .event-pair img { width: 100%; height: auto; display: block; }
 @media (max-width: 620px) {
   .event-story .event-pair { width: 100%; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
-  .event-story .event-pair a:first-child, .event-story .event-pair a:last-child { margin-top: 0; }
+  .event-story .event-pair a:first-child, .event-story .event-pair a:last-of-type { margin-top: 0; }
 }
 
 /* A single featured event gets a wider cover. More events use the card grid. */
