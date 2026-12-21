@@ -2227,6 +2227,7 @@ footer.site-footer a:focus-visible {
 }
 
 .selected-portfolio .portfolio-intro,
+.selected-portfolio .series-list,
 .selected-portfolio .portfolio-grid {
   width: min(100%, 90rem);
   margin-inline: auto;
@@ -2324,6 +2325,140 @@ footer.site-footer a:focus-visible {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     max-width: none;
+  }
+}
+
+/* Still Life — each series is a single link outside the individual gallery. */
+.series-list {
+  display: grid;
+  gap: clamp(4rem, 7vw, 7rem);
+  margin-bottom: clamp(4rem, 7vw, 7rem);
+}
+
+.series-feature,
+.series-opening {
+  align-items: center;
+  gap: clamp(3rem, 8vw, 8rem);
+  width: min(100%, 70rem);
+  margin-inline: auto;
+}
+
+.series-feature {
+  display: flex;
+  justify-content: center;
+  text-decoration: none;
+  scroll-margin-top: 6.5rem;
+}
+
+.series-feature img {
+  flex: none;
+  width: clamp(16rem, 35svh, 27rem);
+  max-width: 45%;
+  height: auto;
+}
+
+.series-feature h2 {
+  font-size: clamp(2rem, 3.35vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.series-subtitle {
+  margin-top: 0.75rem;
+  font-size: 1.1rem;
+  color: #585550;
+}
+
+.series-feature .text-link {
+  margin-top: 1.5rem;
+  min-height: 44px;
+}
+
+.series-feature:hover .gallery-link-label {
+  text-decoration-thickness: 2px;
+}
+
+.series-feature:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+
+.still-life-portfolio .portfolio-grid h2 {
+  border-top: 1px solid #d8d5d0;
+  padding-top: clamp(2rem, 4vw, 4rem);
+  font-size: clamp(1.35rem, 2vw, 2rem);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+/* Still Life series — a portrait opening and close frame the horizontal studies. */
+.still-life-project .portfolio-intro {
+  padding-bottom: 0;
+}
+
+.still-life-project .portfolio-grid {
+  gap: clamp(4rem, 8vw, 8rem);
+}
+
+.series-opening {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.series-opening h1 {
+  max-width: 6em;
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.series-opening a {
+  width: min(100%, clamp(21rem, 50svh, 31rem));
+}
+
+.series-wide,
+.series-finale {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+.series-finale {
+  max-width: 31rem;
+}
+
+@media (max-width: 700px) {
+  .series-feature,
+  .series-opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .series-feature,
+  .series-feature img {
+    width: 100%;
+    max-width: 27rem;
+  }
+
+  .series-feature h2 {
+    font-size: clamp(1.75rem, 8vw, 2rem);
+  }
+
+  .series-feature .text-link {
+    margin-top: 0.75rem;
+  }
+
+  .series-opening h1 {
+    max-width: none;
+    font-size: clamp(2.25rem, 10vw, 3rem);
+  }
+
+  .series-opening a {
+    width: min(100%, 27rem);
+    justify-self: center;
   }
 }
 
