@@ -8,7 +8,6 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/events.css">
-<style>.events-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:73rem}.events-list .event-card img{aspect-ratio:3/2;height:auto;object-fit:contain}@media(max-width:720px){.events-list{grid-template-columns:minmax(0,1fr)}.events-list .event-card{grid-column:auto;max-width:none}}</style>
 </head>
 <body class="work-index events-page">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -41,24 +40,37 @@
     <section class="events-list" aria-label="Event galleries">
       <a class="event-card" href="occidental-college.html">
         <img
-            sizes="(max-width:720px) min(1168px, calc(min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px))), calc((min(1168px, calc(min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px))) - clamp(16px, 2vw, 32px)) / 2)"
+            sizes="(max-width: 720px) calc(100vw - 2 * clamp(20px, 4vw, 64px)), calc((min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px) - 2 * clamp(16px, 2vw, 32px)) * 6 / 17)"
             srcset="images/events/oxy-2018/responsive/oxy-2018-01-800.jpg 800w, images/events/oxy-2018/responsive/oxy-2018-01-1200.jpg 1200w, images/events/oxy-2018/large/oxy-2018-01.jpg 2000w" src="images/events/oxy-2018/thumb/oxy-2018-01.jpg"
             alt="A smiling guest in conversation at the Occidental College reception" width="600" height="400" decoding="async">
         <h2>Occidental College</h2>
         <p>Panel discussion, audience Q&amp;A, and reception</p>
       </a>
-    <a class="event-card" href="oxy-campaign-for-good.html">
+      <a class="event-card" href="oxy-campaign-for-good.html">
         <picture>
           <source media="(min-width: 1100px)"
-            sizes="(max-width:720px) min(1168px, calc(min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px))), calc((min(1168px, calc(min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px))) - clamp(16px, 2vw, 32px)) / 2)"
+            sizes="(max-width: 720px) calc(100vw - 2 * clamp(20px, 4vw, 64px)), calc((min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px) - 2 * clamp(16px, 2vw, 32px)) * 6 / 17)"
             srcset="images/events/oxy-2019/responsive/oxy-2019-01-800.jpg 800w, images/events/oxy-2019/responsive/oxy-2019-01-1200.jpg 1200w, images/events/oxy-2019/large/oxy-2019-01.jpg 2000w">
           <img
-            sizes="(max-width:720px) min(1168px, calc(min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px))), calc((min(1168px, calc(min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px))) - clamp(16px, 2vw, 32px)) / 2)"
+            sizes="(max-width: 720px) calc(100vw - 2 * clamp(20px, 4vw, 64px)), calc((min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px) - 2 * clamp(16px, 2vw, 32px)) * 6 / 17)"
             srcset="images/events/oxy-2019/thumb/oxy-2019-01.jpg 600w, images/events/oxy-2019/responsive/oxy-2019-01-800.jpg 800w, images/events/oxy-2019/responsive/oxy-2019-01-1200.jpg 1200w, images/events/oxy-2019/large/oxy-2019-01.jpg 2000w" src="images/events/oxy-2019/thumb/oxy-2019-01.jpg"
             alt="Two smiling guests lean together behind the Occidental College reception table" width="600" height="400" decoding="async">
         </picture>
-        <h2>Occidental College: The Oxy Campaign For Good</h2><p>Campaign launch, audience Q&amp;A, and reception</p></a>
-</section>
+        <h2 class="oxy-campaign-title">Occidental College: The Oxy Campaign For Good</h2>
+        <p>Campaign launch, audience Q&amp;A, and reception</p>
+      </a>
+      <a class="event-card event-card-baba" href="babas-70th-birthday.html">
+        <img
+            sizes="(max-width: 720px) calc(100vw - 2 * clamp(20px, 4vw, 64px)), calc((min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px) - 2 * clamp(16px, 2vw, 32px)) * 5 / 17)"
+            srcset="images/events/baba-70-2023/thumb/baba-70-2023-11.jpg 800w,
+              images/events/baba-70-2023/responsive/baba-70-2023-11-1200.jpg 1200w,
+              images/events/baba-70-2023/large/baba-70-2023-11.jpg 2000w"
+            src="images/events/baba-70-2023/thumb/baba-70-2023-11.jpg"
+            alt="Baba stands with his arms outstretched between a glowing 7 and 0." width="800" height="640" decoding="async">
+        <h2>Baba’s 70th Birthday</h2>
+        <p><time datetime="2023-07-29">July 29, 2023</time></p>
+      </a>
+    </section>
     <a class="event-inquiry" href="contact.html?inquiry=event">Ask about event coverage</a>
   </main>
   <footer class="site-footer">
