@@ -1,11 +1,13 @@
-# HENRY LUX PHOTOGRAPHY
+# Henry Lux Photography
 
-THIS REPOSITORY CONTAINS THE PORTFOLIO WEBSITE FOR HENRY LUX PHOTOGRAPHY.
+[https://henryluxphotography.com](https://henryluxphotography.com)
 
-COPYRIGHT © 2026 HENRY DOWNES / HENRY LUX. ALL RIGHTS RESERVED.
+This repository contains the portfolio website for Henry Lux Photography.
 
-ALL PHOTOGRAPHS, IMAGES, WRITTEN CONTENT, BIOGRAPHICAL TEXT, BRANDING, AND VISUAL CONTENT IN THIS REPOSITORY AND ON THE WEBSITE ARE OWNED BY HENRY DOWNES / HENRY LUX UNLESS OTHERWISE STATED.
+Copyright © 2027 Henry Downes / Henry Lux. All rights reserved.
 
-THESE MATERIALS MAY NOT BE COPIED, DOWNLOADED, REUSED, EDITED, SOLD, DISTRIBUTED, OR USED FOR COMMERCIAL OR PERSONAL PROJECTS WITHOUT WRITTEN PERMISSION.
+All photographs, images, written content, biographical text, branding, and visual content in this repository and on the website are owned by Henry Downes / Henry Lux unless otherwise stated.
 
-THIS REPOSITORY IS PUBLIC FOR WEBSITE HOSTING AND PORTFOLIO PRESENTATION ONLY. NO LICENSE IS GRANTED FOR REUSE OF THE PHOTOGRAPHY, IMAGES, BRANDING, WRITTEN CONTENT, BIOGRAPHICAL TEXT, OR OVERALL VISUAL PRESENTATION.
+These materials may not be copied, downloaded, reused, edited, sold, distributed, or used for commercial or personal projects without written permission.
+
+This repository is public for website hosting and portfolio presentation only. No license is granted for reuse of the photography, images, branding, written content, biographical text, or overall visual presentation.
